@@ -35,17 +35,18 @@ export function getStatusColor(status: string): string {
   }
 }
 
-export function debounce<T extends (...args: any[]) => void>(
+export function debounce<T extends (...args: never[]) => void>(
   func: T,
   wait: number
-): T {
-  let timeout: NodeJS.Timeout
-  
-  return ((...args: any[]) => {
+): (...args: Parameters<T>) => void {
+  let timeout: ReturnType<typeof setTimeout>
+
+  return (...args: Parameters<T>): void => {
     clearTimeout(timeout)
-    timeout = setTimeout(() => func.apply(null, args), wait)
-  }) as T
+    timeout = setTimeout(() => func(...args), wait)
+  }
 }
+
 
 export function generateId(): string {
   return Math.random().toString(36).substring(2) + Date.now().toString(36)

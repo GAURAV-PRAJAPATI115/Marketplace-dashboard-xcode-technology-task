@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { easeOut, motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Shield, Award, Truck } from "lucide-react";
 
@@ -24,7 +24,7 @@ const HeroSection: React.FC = () => {
       y: 0,
       transition: {
         duration: 0.8,
-        ease: "easeOut",
+        ease: easeOut,
       },
     },
   };
@@ -98,7 +98,7 @@ const HeroSection: React.FC = () => {
             variants={itemVariants}
             className="text-base sm:text-lg lg:text-xl text-gray-200 mb-8 lg:mb-10 max-w-3xl lg:max-w-2xl"
           >
-            Ensuring a durable and long-lasting product for industrial safety. 
+            Ensuring a durable and long-lasting product for industrial safety.
             Trust in quality that protects your workforce.
           </motion.p>
 

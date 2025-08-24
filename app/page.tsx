@@ -71,6 +71,7 @@ export default function ProductsPage() {
   // Load products on filter changes
   useEffect(() => {
     fetchProducts();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     filters.page,
     filters.category,

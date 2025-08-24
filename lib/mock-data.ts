@@ -36,7 +36,7 @@ const PRODUCT_NAMES = [
   'Protective Face Shield'
 ]
 
-const PRODUCT_IMAGE = ["/images/product-image-1.png","/images/product-image-2.png","/images/product-image-3.png","/images/product-image-4.png"]
+const PRODUCT_IMAGE = ["/images/product-image-1.png", "/images/product-image-2.png", "/images/product-image-3.png", "/images/product-image-4.png"]
 
 function getRandomElement<T>(array: T[]): T {
   return array[Math.floor(Math.random() * array.length)]
@@ -61,17 +61,6 @@ function generateDescription(name: string): string {
   return getRandomElement(descriptions)
 }
 
-function generateImages(): string[] {
-  const imageCount = Math.floor(Math.random() * 3) + 1
-  const images = []
-  
-  for (let i = 0; i < imageCount; i++) {
-    images.push(`https://images.unsplash.com/photo-${1500000000000 + i}?w=400&h=300&fit=crop`)
-  }
-  
-  return images
-}
-
 function generateRandomDate(start: Date, end: Date): string {
   return new Date(start.getTime() + Math.random() * (end.getTime() - start.getTime())).toISOString()
 }
@@ -80,12 +69,12 @@ export function generateMockProducts(count: number = 50): Product[] {
   const products: Product[] = []
   const startDate = new Date('2023-01-01')
   const endDate = new Date()
-  
+
   for (let i = 0; i < count; i++) {
     const name = getRandomElement(PRODUCT_NAMES)
     const vendor = getRandomElement(VENDORS)
     const createdAt = generateRandomDate(startDate, endDate)
-    
+
     const product: Product = {
       id: `product-${i + 1}`,
       name: `${vendor} ${name}`,
@@ -99,10 +88,10 @@ export function generateMockProducts(count: number = 50): Product[] {
       updatedAt: createdAt,
       images: PRODUCT_IMAGE[i % PRODUCT_IMAGE.length]
     }
-    
+
     products.push(product)
   }
-  
+
   return products.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
 }
 

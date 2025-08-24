@@ -4,7 +4,7 @@ export interface Product {
   price: number
   stockQuantity: number
   category: string
-  status: 'active' | 'out-of-stock' | 'inactive'
+  status: string
   description: string
   images: string
   vendor: string
@@ -26,7 +26,7 @@ export interface ProductsResponse {
   meta: PaginationMeta
 }
 
-export const PRODUCT_CATEGORIES = [
+export const PRODUCT_CATEGORIES: string[] = [
   'Safety Equipment',
   'Industrial Tools',
   'Construction Materials',
@@ -35,13 +35,12 @@ export const PRODUCT_CATEGORIES = [
   'Welding Supplies',
   'Hardware',
   'Maintenance Supplies'
-] as const
-
-export const PRODUCT_STATUSES = [
+]
+export const PRODUCT_STATUSES: string[] = [
   'active',
   'out-of-stock',
   'inactive'
-] as const
+]
 
 export type ProductCategory = typeof PRODUCT_CATEGORIES[number]
 export type ProductStatus = typeof PRODUCT_STATUSES[number]
