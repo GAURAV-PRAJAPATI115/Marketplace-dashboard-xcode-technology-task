@@ -1,103 +1,177 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import React, { useState, useEffect, useCallback } from "react";
+
+import { Product, ProductFilters, CategoryFilter, StatusFilter } from "@/types";
+import { toast } from "sonner";
+import PageHeader from "@/components/PageHeader";
+import NavBar from "@/components/NavBar";
+import BreadcrumbBar from "@/components/BreadcrumbBar";
+import HeroSection from "@/components/HeroSection";
+import ProductFiltersComponent from "@/components/ProductFiltersComponent";
+import ProductTable from "@/components/ProductTable";
+import Pagination from "@/components/Pagination";
+import ClientCarousel from "@/components/ClientCarousel";
+import Footer from "@/components/Footer";
+
+export default function ProductsPage() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Filter and pagination state
+  const [filters, setFilters] = useState<ProductFilters>({
+    page: 1,
+    limit: 10,
+    sortBy: "createdAt",
+    sortOrder: "desc",
+    category: "all",
+    status: "all",
+    search: "",
+  });
+
+  // Pagination meta
+  const [paginationMeta, setPaginationMeta] = useState({
+    currentPage: 1,
+    totalPages: 1,
+    totalItems: 0,
+    itemsPerPage: 10,
+    hasNextPage: false,
+    hasPreviousPage: false,
+  });
+
+  // Fetch products
+  const fetchProducts = async () => {
+    try {
+      setLoading(true);
+      const queryParams = new URLSearchParams();
+
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== "" && value !== undefined && value !== null) {
+          queryParams.append(key, value.toString());
+        }
+      });
+
+      const response = await fetch(`/api/products?${queryParams}`);
+      const result = await response.json();
+
+      if (result.success) {
+        setProducts(result.data.products);
+        setPaginationMeta(result.data.meta);
+      } else {
+        toast.error(result.message || "Failed to fetch products");
+      }
+    } catch (error) {
+      console.error("Error fetching products:", error);
+      toast.error("Failed to fetch products");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load products on filter changes
+  useEffect(() => {
+    fetchProducts();
+  }, [
+    filters.page,
+    filters.category,
+    filters.status,
+    filters.search,
+    filters.limit,
+    filters.sortBy,
+    filters.sortOrder,
+  ]);
+
+  // Filter handlers
+  const handleSearchChange = useCallback((search: string) => {
+    setFilters((prev) => ({ ...prev, search, page: 1 }));
+  }, []);
+
+  const handleCategoryChange = useCallback((category: CategoryFilter) => {
+    setFilters((prev) => ({ ...prev, category, page: 1 }));
+  }, []);
+
+  const handleStatusChange = useCallback((status: StatusFilter) => {
+    setFilters((prev) => ({ ...prev, status, page: 1 }));
+  }, []);
+
+  const handleClearFilters = useCallback(() => {
+    setFilters((prev) => ({
+      ...prev,
+      search: "",
+      category: "all",
+      status: "all",
+      page: 1,
+    }));
+  }, []);
+
+  const handleSort = useCallback(
+    (field: "name" | "price" | "stockQuantity" | "createdAt") => {
+      setFilters((prev) => ({
+        ...prev,
+        sortBy: field,
+        sortOrder:
+          prev.sortBy === field && prev.sortOrder === "asc" ? "desc" : "asc",
+        page: 1,
+      }));
+    },
+    []
+  );
+
+  const handlePageChange = useCallback((page: number) => {
+    setFilters((prev) => ({ ...prev, page }));
+  }, []);
+
+  const handleLimitChange = useCallback((limit: number) => {
+    setFilters((prev) => ({ ...prev, limit, page: 1 }));
+  }, []);
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="min-h-screen bg-gray-50">
+      <PageHeader />
+      <NavBar />
+      <BreadcrumbBar />
+      <HeroSection />
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">
+          {/* Filters Sidebar */}
+          <div className="xl:col-span-1">
+            <ProductFiltersComponent
+              search={filters.search}
+              category={filters.category}
+              status={filters.status}
+              sortBy={filters.sortBy}
+              sortOrder={filters.sortOrder}
+              onSearchChange={handleSearchChange}
+              onCategoryChange={handleCategoryChange}
+              onStatusChange={handleStatusChange}
+              onSortChange={handleSort}
+              onClearFilters={handleClearFilters}
+              loading={loading}
             />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+          </div>
+
+          {/* Main Content */}
+          <div className="xl:col-span-3">
+            <ProductTable
+              products={products}
+              loading={loading}
+              limit={filters.limit}
+            />
+            <div className="mt-6">
+              <Pagination
+                meta={paginationMeta}
+                onPageChange={handlePageChange}
+                onLimitChange={handleLimitChange}
+                loading={loading}
+              />
+            </div>
+          </div>
         </div>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+      <ClientCarousel />
+      <Footer />
     </div>
   );
 }
